@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>積分站</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #FFF5F8 0%, #FFF9FB 45%, #FDF2F8 100%);
+      color: #4A353D;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.35);
+      border-radius: 99px;
+    }
+
+    .luxury-card {
+      background: #FFFFFF;
+      border: 1.5px solid #FCE7F3;
+      border-radius: 24px;
+      box-shadow: 0 6px 24px rgba(244, 114, 182, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .luxury-btn {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .luxury-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .luxury-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .nav-tab {
+      position: relative;
+      color: #9D7886;
+      transition: color 0.25s ease, background-color 0.2s ease;
+    }
+    .nav-tab:hover {
+      color: #EC4899;
+    }
+    .nav-tab.active {
+      color: #EC4899;
+      background-color: #FDF2F8;
+      font-weight: 700;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-welcome {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes luxuryPop {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-luxury-pop {
+      animation: luxuryPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .luxury-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .luxury-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: shimmerSweep 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pointerTick {
+      0%, 100% { transform: translateX(-50%) rotate(0deg); }
+      50% { transform: translateX(-50%) rotate(-14deg); }
+    }
+    .pointer-ticking {
+      animation: pointerTick 0.14s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================== -->
+  <!-- 1. 全螢幕網站登入入口 -->
+  <!-- ========================================== -->
+  <div id="loginScreen" class="fixed inset-0 z-30 bg-gradient-to-br from-[#FFF5F8] via-[#FFF9FB] to-[#FCE7F3] flex items-center justify-center px-4 py-8 overflow-y-auto">
+    <div class="w-full max-w-md luxury-card p-8 sm:p-10 space-y-8 shadow-[0_20px_50px_rgba(236,72,153,0.12)]">
+      <div class="text-center pt-2">
+        <h1 class="text-5xl sm:text-6xl font-extrabold tracking-[0.16em] text-transparent bg-clip-text bg-gradient-to-r from-[#EC4899] via-[#F472B6] to-[#FB7185]">
+          積分站
+        </h1>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="loginEmail" class="block text-xs font-semibold tracking-wider text-[#9D7886] pl-1">會員帳號</label>
+          <input id="loginEmail" type="email" required autocomplete="username" placeholder="請輸入專屬信箱"
+            class="w-full px-4 py-3.5 rounded-2xl bg-[#FFF9FB] border border-[#FBCFE8] text-sm text-[#4A353D] placeholder-[#D8B4C2] focus:outline-none focus:border-[#F472B6] focus:bg-[#FFFFFF] transition-colors" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-semibold tracking-wider text-[#9D7886] pl-1">通行密碼</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入密碼"
+            class="w-full px-4 py-3.5 rounded-2xl bg-[#FFF9FB] border border-[#FBCFE8] text-sm text-[#4A353D] placeholder-[#D8B4C2] focus:outline-none focus:border-[#F472B6] focus:bg-[#FFFFFF] transition-colors" />
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs text-[#E11D48] text-center pt-1 font-medium">
+          帳號或密碼不正確，請重新確認
+        </p>
+
+        <div class="pt-2">
+          <button type="submit"
+            class="luxury-btn w-full py-4 rounded-2xl bg-gradient-to-r from-[#F472B6] via-[#EC4899] to-[#FB7185] text-[#FFFFFF] text-sm font-bold tracking-[0.2em] cursor-pointer shadow-[0_8px_20px_rgba(236,72,153,0.28)]">
+            登入網站
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. 登入成功動畫回饋層 -->
+  <!-- ========================================== -->
+  <div id="loginSuccessOverlay" class="hidden fixed inset-0 z-40 bg-[#FFF9FB]/95 backdrop-blur-md flex-col items-center justify-center px-6 text-center">
+    <div class="animate-welcome space-y-5 max-w-sm w-full">
+      <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-[#FCE7F3] to-[#FBCFE8] border border-[#F9A8D4] flex items-center justify-center shadow-sm">
+        <div class="w-3.5 h-3.5 rounded-full bg-[#EC4899]"></div>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold tracking-[0.22em] text-[#EC4899]">積分站</p>
+        <h2 id="loginSuccessTitle" class="text-2xl font-bold tracking-wide text-[#4A353D]">驗證成功</h2>
+        <p id="loginSuccessSubtitle" class="text-xs text-[#9D7886]">正在載入您的專屬禮券帳戶</p>
+      </div>
+      <div class="pt-1">
+        <span class="inline-block px-6 py-2.5 rounded-full bg-[#FFFFFF] border border-[#FBCFE8] text-xs text-[#7A5663] shadow-xs">
+          目前累積 <strong id="loginSuccessPoints" class="text-[#EC4899] font-bold mx-1">0</strong> 積分
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. 網站主體架構 -->
+  <!-- ========================================== -->
+  <div id="websiteShell" class="min-h-screen flex flex-col">
+
+    <!-- 網站頂部導覽列 -->
+    <header class="sticky top-0 z-20 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#FCE7F3]">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
+        <!-- 左側品牌名稱與身份 -->
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="text-2xl sm:text-3xl font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#EC4899] to-[#F472B6] shrink-0">
+            積分站
+          </span>
+          <span id="roleBadge" class="hidden px-2.5 py-0.5 rounded-full bg-[#FDF2F8] border border-[#FBCFE8] text-[11px] font-bold text-[#DB2777] shrink-0">
+            店長管理
+          </span>
+          <span id="headerUserDisplay" class="hidden md:inline-block text-xs text-[#9D7886] truncate">未登入</span>
+        </div>
+
+        <!-- 中央桌面版導覽列 (一般會員) -->
+        <nav id="desktopNav" class="hidden sm:flex items-center gap-1.5 bg-[#FFF9FB] p-1 rounded-2xl border border-[#FCE7F3]">
+          <button id="dtab-tasks" type="button" onclick="switchTab('tasks')" class="nav-tab active px-4 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+            任務
+          </button>
+          <button id="dtab-wheel" type="button" onclick="switchTab('wheel')" class="nav-tab px-4 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+            轉盤
+          </button>
+          <button id="dtab-shop" type="button" onclick="switchTab('shop')" class="nav-tab px-4 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+            禮券
+          </button>
+          <button id="dtab-me" type="button" onclick="switchTab('me')" class="nav-tab px-4 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+            我的
+          </button>
+        </nav>
+
+        <!-- 右側功能按鈕 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 店長專屬通知按鈕 -->
+          <button id="adminBellBtn" type="button" onclick="openAdminNotifications()"
+            class="hidden luxury-btn relative px-3.5 py-2 rounded-xl bg-[#FFF5F8] border border-[#FBCFE8] text-xs font-semibold text-[#DB2777] cursor-pointer">
+            通知
+            <span id="adminUnreadDot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-[#EC4899] text-[#FFFFFF] text-[10px] font-bold">0</span>
+          </button>
+
+          <!-- 禮券存摺 (僅一般會員顯示) -->
+          <button id="headerTicketsBtn" type="button" onclick="openTicketsModal()"
+            class="luxury-btn px-3 py-2 rounded-xl bg-[#FFF5F8] border border-[#FBCFE8] text-xs font-semibold text-[#7A5663] cursor-pointer">
+            禮券 <span id="ticketCountBadge" class="text-[#EC4899] font-bold ml-0.5">0</span>
+          </button>
+
+          <!-- 登出 -->
+          <button type="button" onclick="handleLogout()"
+            class="luxury-btn px-3 py-2 rounded-xl bg-[#FAF5F7] border border-[#FCE7F3] text-xs text-[#9D7886] hover:text-[#4A353D] cursor-pointer">
+            登出
+          </button>
+        </div>
+      </div>
+
+      <!-- 手機版次級導覽列 (一般會員) -->
+      <nav id="mobileNav" class="sm:hidden flex items-center justify-around border-t border-[#FDF2F8] bg-[#FFFFFF] px-2 py-1.5">
+        <button id="mtab-tasks" type="button" onclick="switchTab('tasks')" class="nav-tab active flex-1 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+          任務
+        </button>
+        <button id="mtab-wheel" type="button" onclick="switchTab('wheel')" class="nav-tab flex-1 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+          轉盤
+        </button>
+        <button id="mtab-shop" type="button" onclick="switchTab('shop')" class="nav-tab flex-1 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+          禮券
+        </button>
+        <button id="mtab-me" type="button" onclick="switchTab('me')" class="nav-tab flex-1 py-1.5 rounded-xl text-xs tracking-wider cursor-pointer">
+          我的
+        </button>
+      </nav>
+    </header>
+
+    <!-- 網站主內容容器 -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+      <!-- 會員積分橫幅卡片 (僅一般會員顯示) -->
+      <div id="headerPointsCard" class="px-6 py-5 rounded-3xl bg-gradient-to-r from-[#FDF2F8] via-[#FCE7F3] to-[#FFF1F2] border border-[#FBCFE8] flex items-center justify-between shadow-xs">
+        <div>
+          <p id="bannerUserGreeting" class="text-xs text-[#9D7886] mb-0.5">專屬會員</p>
+          <p class="text-sm sm:text-base font-bold tracking-wider text-[#834C61]">目前累積積分</p>
+        </div>
+        <div class="text-right">
+          <span id="pointsBalance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EC4899]">0</span>
+          <span class="text-xs sm:text-sm text-[#9D7886] ml-1 font-semibold">積分</span>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 分頁 1：每日簽到與任務 (一般會員) -->
+      <!-- ========================================== -->
+      <section id="panel-tasks" class="space-y-6">
+        <!-- 每日簽到卡片 -->
+        <div class="luxury-card p-5 sm:p-6 space-y-4 border-[#FBCFE8]">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#4A353D]">每日簽到禮券</h2>
+              <p class="text-xs text-[#9D7886] mt-0.5">每日 24:00 自動重置簽到資格</p>
+            </div>
+            <span id="checkInStreakBadge" class="px-3 py-1 rounded-full bg-[#FDF2F8] border border-[#FBCFE8] text-xs font-bold text-[#DB2777]">
+              累計簽到 0 天
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#FDF2F8]">
+            <p id="checkInRewardHint" class="text-xs sm:text-sm text-[#7A5663]">今日簽到可獲得 +10 積分</p>
+            <button id="dailyCheckInBtn" type="button" onclick="handleDailyCheckIn()"
+              class="luxury-btn shrink-0 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold tracking-wider shadow-xs cursor-pointer">
+              立即簽到
+            </button>
+          </div>
+        </div>
+
+        <!-- 專屬任務清單 -->
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-lg font-bold tracking-wide text-[#4A353D]">專屬任務</h2>
+            <span id="tasksProgressText" class="text-xs font-medium text-[#9D7886]">待店長發布</span>
+          </div>
+
+          <div id="tasksListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 分頁 2：幸運轉盤 (一般會員) -->
+      <!-- ========================================== -->
+      <section id="panel-wheel" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <h2 class="text-lg font-bold tracking-wide text-[#4A353D]">幸運轉盤</h2>
+            <p id="wheelDailyLimitHint" class="text-xs text-[#9D7886] mt-0.5">每日上限 3 次 · 24:00 重置</p>
+          </div>
+          <span id="wheelCostBadge" class="px-3 py-1 rounded-full bg-[#FDF2F8] border border-[#FBCFE8] text-xs font-bold text-[#DB2777]">
+            花費 50 積分 · 剩 3/3 次
+          </span>
+        </div>
+
+        <div class="luxury-card p-6 sm:p-10 flex flex-col items-center space-y-6 bg-gradient-to-b from-[#FFFFFF] to-[#FFF9FB] border-[#FBCFE8]">
+          <div class="relative w-[280px] h-[280px] sm:w-[310px] sm:h-[310px] flex items-center justify-center">
+            <!-- 外層粉嫩馬卡龍珍珠環 -->
+            <div class="absolute inset-0 rounded-full bg-gradient-to-b from-[#FBCFE8] via-[#FCE7F3] to-[#F9A8D4] p-[7px] shadow-[0_14px_34px_rgba(236,72,153,0.18)]">
+              <div class="w-full h-full rounded-full bg-[#FFF5F8] p-[5px] border border-[#FFFFFF]">
+                <div class="w-full h-full rounded-full overflow-hidden">
+                  <canvas id="wheelCanvas" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- 頂部玫瑰粉指針 -->
+            <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none drop-shadow-sm">
+              <svg width="30" height="36" viewBox="0 0 28 34" fill="none">
+                <path d="M14 33L2.5 9.5C1.2 6.8 3.2 3.5 6.2 3.5H21.8C24.8 3.5 26.8 6.8 25.5 9.5L14 33Z" fill="url(#cutePointerGrad)" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="14" cy="10" r="3" fill="#FFFFFF"/>
+                <defs>
+                  <linearGradient id="cutePointerGrad" x1="14" y1="3" x2="14" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F472B6"/>
+                    <stop offset="100%" stop-color="#DB2777"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <!-- 中央粉白立體軸心徽章 -->
+            <div class="w-16 h-16 rounded-full bg-gradient-to-b from-[#FFFFFF] to-[#FDF2F8] border-2 border-[#F472B6] shadow-[0_4px_14px_rgba(236,72,153,0.22)] flex flex-col items-center justify-center z-10 pointer-events-none">
+              <span class="text-[10px] font-extrabold tracking-[0.2em] text-[#EC4899]">SPIN</span>
+            </div>
+          </div>
+
+          <p id="wheelResultText" class="text-sm font-medium text-[#7A5663] text-center min-h-[20px] transition-all duration-300">
+            點擊下方按鈕啟動轉盤
+          </p>
+
+          <div class="w-full max-w-sm">
+            <button id="spinWheelBtn" type="button" onclick="spinWheel()"
+              class="luxury-btn w-full py-4 rounded-2xl bg-gradient-to-r from-[#F472B6] via-[#EC4899] to-[#FB7185] text-[#FFFFFF] text-xs sm:text-sm font-bold tracking-widest cursor-pointer shadow-[0_8px_22px_rgba(236,72,153,0.25)]">
+              啟動轉盤（花費 50 積分）
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 分頁 3：禮券兌換 (一般會員) -->
+      <!-- ========================================== -->
+      <section id="panel-shop" class="hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-lg font-bold tracking-wide text-[#4A353D]">精選禮券</h2>
+          <button type="button" onclick="openTicketsModal()" class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">
+            查看禮券存摺
+          </button>
+        </div>
+
+        <div id="shopListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 分頁 4：我的（個人總覽與積分收支明細，一般會員） -->
+      <!-- ========================================== -->
+      <section id="panel-me" class="hidden space-y-5">
+        <!-- 帳戶摘要卡片 -->
+        <div class="luxury-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold tracking-wider text-[#9D7886]">會員檔案</p>
+              <h2 id="meAccountName" class="text-lg sm:text-xl font-bold text-[#4A353D] mt-0.5">會員</h2>
+              <p id="meAccountEmail" class="text-xs text-[#9D7886]"></p>
+            </div>
+            <button type="button" onclick="openTicketsModal()"
+              class="luxury-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold shadow-xs cursor-pointer">
+              禮券存摺 (<span id="meTicketCount">0</span>)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[#FDF2F8] text-center">
+            <div class="p-3 rounded-2xl bg-[#FFF9FB]">
+              <p class="text-xs text-[#9D7886]">目前積分</p>
+              <p id="meCurrentPoints" class="text-base sm:text-lg font-extrabold text-[#EC4899] mt-0.5">0</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FFF9FB]">
+              <p class="text-xs text-[#9D7886]">累計簽到</p>
+              <p id="meCheckInDays" class="text-base sm:text-lg font-extrabold text-[#4A353D] mt-0.5">0 天</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FFF9FB]">
+              <p class="text-xs text-[#9D7886]">持有禮券</p>
+              <p id="meTicketsStat" class="text-base sm:text-lg font-extrabold text-[#4A353D] mt-0.5">0 張</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 積分獲得與扣除明細 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-lg font-bold tracking-wide text-[#4A353D]">積分收支明細</h3>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button id="historyFilter-all" type="button" onclick="setHistoryFilter('all')"
+                class="px-3 py-1 rounded-full bg-[#EC4899] text-[#FFFFFF] font-bold cursor-pointer">
+                全部
+              </button>
+              <button id="historyFilter-earn" type="button" onclick="setHistoryFilter('earn')"
+                class="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#FCE7F3] text-[#9D7886] cursor-pointer">
+                獲得
+              </button>
+              <button id="historyFilter-spend" type="button" onclick="setHistoryFilter('spend')"
+                class="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#FCE7F3] text-[#9D7886] cursor-pointer">
+                扣除
+              </button>
+            </div>
+          </div>
+
+          <div id="pointsHistoryContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 分頁 5：店長純粹管理後台 (Erling 專屬) -->
+      <!-- ========================================== -->
+      <section id="panel-admin" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <h2 class="text-xl font-bold tracking-wide text-[#4A353D]">店長管理中心</h2>
+            <p class="text-xs text-[#9D7886] mt-0.5">店長 Erling 專屬後台 · 即時動態與全權編輯</p>
+          </div>
+        </div>
+
+        <!-- 後台子分頁切換 -->
+        <div class="grid grid-cols-4 gap-2 bg-[#FDF2F8] p-1.5 rounded-2xl border border-[#FCE7F3]">
+          <button id="adminSubTab-notifications" type="button" onclick="switchAdminSubTab('notifications')"
+            class="py-2 rounded-xl text-xs font-bold bg-[#EC4899] text-[#FFFFFF] cursor-pointer shadow-xs">
+            動態通知
+          </button>
+          <button id="adminSubTab-tasks" type="button" onclick="switchAdminSubTab('tasks')"
+            class="py-2 rounded-xl text-xs font-medium text-[#7A5663] cursor-pointer">
+            任務管理
+          </button>
+          <button id="adminSubTab-wheel" type="button" onclick="switchAdminSubTab('wheel')"
+            class="py-2 rounded-xl text-xs font-medium text-[#7A5663] cursor-pointer">
+            轉盤管理
+          </button>
+          <button id="adminSubTab-rewards" type="button" onclick="switchAdminSubTab('rewards')"
+            class="py-2 rounded-xl text-xs font-medium text-[#7A5663] cursor-pointer">
+            禮券管理
+          </button>
+        </div>
+
+        <!-- 後台 1：會員行為即時通知與店長核銷 -->
+        <div id="adminSection-notifications" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs text-[#9D7886]">會員即時動態與禮券核銷</span>
+            <button type="button" onclick="markAllNotificationsRead()"
+              class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">
+              全部標示已讀
+            </button>
+          </div>
+          <div id="adminNotificationsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 後台 2：簽到設定與任務管理 -->
+        <div id="adminSection-tasks" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="luxury-card p-5 space-y-3">
+              <p class="text-sm font-bold text-[#4A353D]">每日簽到積分設定（24:00 重置）</p>
+              <div class="flex items-center gap-2">
+                <input id="adminCheckInPointsInput" type="number" min="0" placeholder="每次簽到積分"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+                <button type="button" onclick="saveDailyCheckInSetting()"
+                  class="luxury-btn px-4 py-2.5 rounded-xl bg-[#EC4899] text-[#FFFFFF] text-xs font-bold cursor-pointer">
+                  更新簽到
+                </button>
+              </div>
+            </div>
+
+            <div class="luxury-card p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <p id="adminTaskFormTitle" class="text-sm font-bold text-[#4A353D]">新增專屬任務</p>
+                <button id="adminTaskCancelEditBtn" type="button" onclick="cancelEditTask()" class="hidden text-xs text-[#9D7886] hover:text-[#4A353D] cursor-pointer">
+                  取消編輯
+                </button>
+              </div>
+              <input id="adminTaskTitle" type="text" placeholder="任務名稱（例：今日完成指定運動 30 分鐘）"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+              <div class="flex gap-2">
+                <input id="adminTaskPoints" type="number" min="1" placeholder="獎勵積分"
+                  class="w-1/2 px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+                <button id="adminTaskSaveBtn" type="button" onclick="saveAdminTask()"
+                  class="luxury-btn w-1/2 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold cursor-pointer">
+                  儲存任務
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="adminTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 後台 3：轉盤規則與獎項管理 -->
+        <div id="adminSection-wheel" class="hidden space-y-4">
+          <div class="luxury-card p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-bold text-[#4A353D]">轉盤規則設定</p>
+              <span class="text-xs font-semibold text-[#DB2777]">每日 24:00 重置</span>
+            </div>
+            <p class="text-xs text-[#7A5663]">固定每次啟動花費 <strong class="text-[#EC4899]">50 積分</strong>，每位會員每日上限 <strong class="text-[#EC4899]">3 次</strong>。</p>
+          </div>
+
+          <div class="luxury-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <p id="adminWheelFormTitle" class="text-sm font-bold text-[#4A353D]">新增轉盤獎項</p>
+              <button id="adminWheelCancelEditBtn" type="button" onclick="cancelEditWheel()" class="hidden text-xs text-[#9D7886] hover:text-[#4A353D] cursor-pointer">
+                取消編輯
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="adminWheelLabel" type="text" placeholder="格子名稱（例：+50 積分、飲品券）"
+                class="px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+              <select id="adminWheelType"
+                class="px-3 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]">
+                <option value="points">贈送積分</option>
+                <option value="deduct">扣除積分</option>
+                <option value="ticket">贈送禮券</option>
+                <option value="none">銘謝惠顧</option>
+              </select>
+              <input id="adminWheelValue" type="text" placeholder="積分數值或禮券名稱"
+                class="px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+            </div>
+            <button id="adminWheelSaveBtn" type="button" onclick="saveAdminWheelPrize()"
+              class="luxury-btn w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold cursor-pointer">
+              儲存獎項
+            </button>
+          </div>
+          <div id="adminWheelList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 後台 4：禮券管理 -->
+        <div id="adminSection-rewards" class="hidden space-y-4">
+          <div class="luxury-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <p id="adminRewardFormTitle" class="text-sm font-bold text-[#4A353D]">新增禮券商品</p>
+              <button id="adminRewardCancelEditBtn" type="button" onclick="cancelEditReward()" class="hidden text-xs text-[#9D7886] hover:text-[#4A353D] cursor-pointer">
+                取消編輯
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="adminRewardTitle" type="text" placeholder="禮券名稱（例：指定飲品兌換券）"
+                class="px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+              <input id="adminRewardDesc" type="text" placeholder="禮券說明"
+                class="px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+              <input id="adminRewardCost" type="number" min="1" placeholder="所需積分"
+                class="px-3.5 py-2.5 rounded-xl bg-[#FFF9FB] border border-[#FBCFE8] text-xs text-[#4A353D] focus:outline-none focus:border-[#F472B6]" />
+            </div>
+            <button id="adminRewardSaveBtn" type="button" onclick="saveAdminReward()"
+              class="luxury-btn w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold cursor-pointer">
+              儲存禮券
+            </button>
+          </div>
+          <div id="adminRewardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 禮券存摺彈窗 (僅供會員檢視代碼，需由店長核銷) -->
+  <!-- ========================================== -->
+  <div id="ticketsModal" class="hidden fixed inset-0 z-40 bg-[#4A353D]/35 backdrop-blur-xs items-center justify-center p-4">
+    <div class="animate-luxury-pop bg-[#FFF9FB] rounded-[32px] border border-[#FBCFE8] p-6 w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3.5 border-b border-[#FCE7F3]">
+        <div>
+          <h3 class="text-base font-bold text-[#4A353D]">我的禮券存摺</h3>
+          <p class="text-xs text-[#9D7886] mt-0.5">請向店長出示兌換代碼以完成核銷</p>
+        </div>
+        <button type="button" onclick="closeTicketsModal()" class="text-xs font-semibold text-[#9D7886] hover:text-[#4A353D] cursor-pointer px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#FCE7F3]">
+          關閉
+        </button>
+      </div>
+      <div id="ticketsModalList" class="flex-1 overflow-y-auto py-4 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 絲滑禮券揭曉專屬彈窗 (轉盤中獎 / 禮券兌換) -->
+  <!-- ========================================== -->
+  <div id="celebrationModal" class="hidden fixed inset-0 z-50 bg-[#4A353D]/35 backdrop-blur-xs items-center justify-center px-4">
+    <div class="animate-luxury-pop luxury-shimmer w-full max-w-sm rounded-[32px] bg-gradient-to-b from-[#FFFFFF] to-[#FFF5F8] border-2 border-[#FBCFE8] p-7 text-center space-y-4 shadow-[0_20px_50px_rgba(236,72,153,0.22)]">
+      <div class="w-12 h-12 mx-auto rounded-full bg-[#FDF2F8] border border-[#FBCFE8] flex items-center justify-center">
+        <span id="celebrationBadge" class="text-xs font-extrabold tracking-widest text-[#EC4899]">禮券</span>
+      </div>
+      <div class="space-y-1.5">
+        <h4 id="celebrationTitle" class="text-lg font-extrabold tracking-wide text-[#4A353D]">兌換成功</h4>
+        <p id="celebrationSubtitle" class="text-xs text-[#7A5663] leading-relaxed"></p>
+      </div>
+      <div id="celebrationCodeBox" class="hidden py-3 px-4 rounded-2xl bg-[#FDF2F8] border border-[#FBCFE8]">
+        <p class="text-[11px] text-[#9D7886] tracking-wider">專屬核銷代碼</p>
+        <p id="celebrationCode" class="text-base font-mono font-bold tracking-widest text-[#DB2777] mt-0.5"></p>
+      </div>
+      <div class="pt-1 flex gap-2.5">
+        <button id="celebrationViewTicketsBtn" type="button" onclick="closeCelebrationAndOpenTickets()"
+          class="hidden luxury-btn flex-1 py-3 rounded-2xl bg-[#FDF2F8] border border-[#FBCFE8] text-[#DB2777] text-xs font-bold tracking-wider cursor-pointer">
+          查看存摺
+        </button>
+        <button type="button" onclick="closeCelebration()"
+          class="luxury-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold tracking-widest cursor-pointer shadow-xs">
+          確認
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 通用提示對話框 (替代 alert) -->
+  <!-- ========================================== -->
+  <div id="dialogModal" class="hidden fixed inset-0 z-50 bg-[#4A353D]/35 backdrop-blur-xs items-center justify-center px-4">
+    <div class="animate-luxury-pop w-full max-w-sm rounded-[28px] bg-[#FFFFFF] border-2 border-[#FCE7F3] p-6 text-center space-y-4 shadow-xl">
+      <h4 id="dialogTitle" class="text-base font-bold text-[#4A353D]">提示</h4>
+      <p id="dialogMessage" class="text-xs text-[#7A5663] leading-relaxed"></p>
+      <button type="button" onclick="closeDialog()"
+        class="luxury-btn w-full py-3 rounded-2xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold tracking-wider cursor-pointer">
+        確認
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 專屬帳號與獨立資料儲存系統
+    // ==========================================
+    const ACCOUNTS = {
+      "zero950621@gmail.com": { password: "941115", label: "Erling", isAdmin: true },
+      "kele201605@gmail.com": { password: "950621", label: "K1lesyy", isAdmin: false }
+    };
+
+    const STORAGE_KEY = "zero_cola_luxury_state_v7";
+    const FIXED_WHEEL_COST = 50;
+    const MAX_DAILY_WHEEL_SPINS = 3;
+
+    const DEFAULT_REWARDS = [
+      { id: "r_1", title: "招牌特調飲品券", desc: "兌換後向店長出示核銷即可領取", cost: 50 },
+      { id: "r_2", title: "精選點心兌換券", desc: "任選門市指定點心乙份", cost: 80 },
+      { id: "r_3", title: "專屬心願兌換券", desc: "兌換一項客製化小願望禮券", cost: 150 }
+    ];
+
+    const DEFAULT_WHEEL_PRIZES = [
+      { id: "w_1", label: "+10 積分", type: "points", value: 10 },
+      { id: "w_2", label: "-15 積分", type: "deduct", value: 15 },
+      { id: "w_3", label: "+30 積分", type: "points", value: 30 },
+      { id: "w_4", label: "飲品兌換券", type: "ticket", value: "轉盤限定飲品兌換券" },
+      { id: "w_5", label: "+5 積分", type: "points", value: 5 },
+      { id: "w_6", label: "銘謝惠顧", type: "none", value: 0 }
+    ];
+
+    let state = {
+      currentUserEmail: "",
+      currentUserName: "",
+      isAdmin: false,
+      points: 0,
+      checkInStreak: 0,
+      lastCheckInDate: "",
+      dailyCheckInPoints: 10,
+      wheelSpinCost: FIXED_WHEEL_COST,
+      wheelSpinDate: "",
+      wheelSpinCountToday: 0,
+      completedTaskIds: [],
+      tickets: [],
+      pointsHistory: [],
+      historyFilter: "all",
+      tasks: [],
+      wheelPrizes: JSON.parse(JSON.stringify(DEFAULT_WHEEL_PRIZES)),
+      rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+      notifications: [],
+      wheelRotation: 0,
+      isSpinning: false,
+      editingTaskId: null,
+      editingWheelId: null,
+      editingRewardId: null
+    };
+
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNowTimeStr() {
+      return new Date().toLocaleString("zh-TW", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            users: {},
+            shared: {
+              dailyCheckInPoints: 10,
+              wheelSpinCost: FIXED_WHEEL_COST,
+              tasks: [],
+              wheelPrizes: JSON.parse(JSON.stringify(DEFAULT_WHEEL_PRIZES)),
+              rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+              notifications: []
+            }
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          users: parsed.users || {},
+          shared: {
+            dailyCheckInPoints: parsed.shared?.dailyCheckInPoints ?? 10,
+            wheelSpinCost: FIXED_WHEEL_COST,
+            tasks: Array.isArray(parsed.shared?.tasks) ? parsed.shared.tasks : [],
+            wheelPrizes: Array.isArray(parsed.shared?.wheelPrizes) && parsed.shared.wheelPrizes.length > 0
+              ? parsed.shared.wheelPrizes
+              : JSON.parse(JSON.stringify(DEFAULT_WHEEL_PRIZES)),
+            rewards: Array.isArray(parsed.shared?.rewards)
+              ? parsed.shared.rewards
+              : JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+            notifications: Array.isArray(parsed.shared?.notifications) ? parsed.shared.notifications : []
+          }
+        };
+      } catch (e) {
+        console.error("讀取儲存資料失敗:", e);
+        return {
+          users: {},
+          shared: {
+            dailyCheckInPoints: 10,
+            wheelSpinCost: FIXED_WHEEL_COST,
+            tasks: [],
+            wheelPrizes: JSON.parse(JSON.stringify(DEFAULT_WHEEL_PRIZES)),
+            rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+            notifications: []
+          }
+        };
+      }
+    }
+
+    function saveStorage() {
+      try {
+        const store = loadStorage();
+        store.shared = {
+          dailyCheckInPoints: state.dailyCheckInPoints,
+          wheelSpinCost: FIXED_WHEEL_COST,
+          tasks: state.tasks,
+          wheelPrizes: state.wheelPrizes,
+          rewards: state.rewards,
+          notifications: state.notifications
+        };
+        if (state.currentUserEmail && !state.isAdmin) {
+          store.users[state.currentUserEmail] = {
+            points: state.points,
+            checkInStreak: state.checkInStreak,
+            lastCheckInDate: state.lastCheckInDate,
+            wheelSpinDate: state.wheelSpinDate,
+            wheelSpinCountToday: state.wheelSpinCountToday,
+            completedTaskIds: state.completedTaskIds,
+            tickets: state.tickets,
+            pointsHistory: state.pointsHistory
+          };
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        console.error("儲存資料失敗:", e);
+      }
+    }
+
+    function pushMemberActivityNotification({ itemTitle, source, code = "", canVerify = false }) {
+      if (state.isAdmin) return;
+      state.notifications.unshift({
+        id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        userEmail: state.currentUserEmail,
+        userName: state.currentUserName,
+        itemTitle: itemTitle,
+        code: code,
+        source: source,
+        createdAt: getNowTimeStr(),
+        read: false,
+        canVerify: canVerify,
+        redeemedByAdmin: false
+      });
+    }
+
+    function getRemainingWheelSpinsToday() {
+      const today = getTodayDateStr();
+      if (state.wheelSpinDate !== today) {
+        return MAX_DAILY_WHEEL_SPINS;
+      }
+      return Math.max(0, MAX_DAILY_WHEEL_SPINS - (Number(state.wheelSpinCountToday) || 0));
+    }
+
+    // 積分數字平滑滾動更新 + 寫入收支明細
+    let displayedPoints = 0;
+    function animatePointsTo(target) {
+      const el = document.getElementById("pointsBalance");
+      const meEl = document.getElementById("meCurrentPoints");
+      const start = displayedPoints;
+      const diff = target - start;
+      if (diff === 0) {
+        if (el) el.textContent = String(target);
+        if (meEl) meEl.textContent = String(target);
+        return;
+      }
+      const duration = 420;
+      const startTime = performance.now();
+      function tick(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = Math.round(start + diff * eased);
+        displayedPoints = current;
+        if (el) el.textContent = String(current);
+        if (meEl) meEl.textContent = String(current);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function recordPointsChange(delta, title) {
+      const amount = Number(delta) || 0;
+      state.points = Math.max(0, state.points + amount);
+      state.pointsHistory.unshift({
+        id: "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        type: amount >= 0 ? "earn" : "spend",
+        amount: amount,
+        title: title,
+        balanceAfter: state.points,
+        createdAt: getNowTimeStr()
+      });
+      animatePointsTo(state.points);
+    }
+
+    // ==========================================
+    // 2. 登入與登出邏輯 (登入零贈點)
+    // ==========================================
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const emailInput = document.getElementById("loginEmail");
+      const passInput = document.getElementById("loginPassword");
+      const errEl = document.getElementById("loginErrorMsg");
+
+      const email = (emailInput.value || "").trim().toLowerCase();
+      const password = (passInput.value || "").trim();
+
+      const account = ACCOUNTS[email];
+      if (!account || account.password !== password) {
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+
+      const store = loadStorage();
+      const today = getTodayDateStr();
+      const userData = store.users[email] || {
+        points: 0,
+        checkInStreak: 0,
+        lastCheckInDate: "",
+        wheelSpinDate: today,
+        wheelSpinCountToday: 0,
+        completedTaskIds: [],
+        tickets: [],
+        pointsHistory: []
+      };
+
+      state.currentUserEmail = email;
+      state.currentUserName = account.label;
+      state.isAdmin = Boolean(account.isAdmin);
+      state.points = Number(userData.points) || 0;
+      state.checkInStreak = Number(userData.checkInStreak) || 0;
+      state.lastCheckInDate = userData.lastCheckInDate || "";
+      state.wheelSpinDate = today;
+      state.wheelSpinCountToday = userData.wheelSpinDate === today ? (Number(userData.wheelSpinCountToday) || 0) : 0;
+      state.completedTaskIds = Array.isArray(userData.completedTaskIds) ? userData.completedTaskIds : [];
+      state.tickets = Array.isArray(userData.tickets) ? userData.tickets : [];
+      state.pointsHistory = Array.isArray(userData.pointsHistory) ? userData.pointsHistory : [];
+
+      state.dailyCheckInPoints = Number(store.shared.dailyCheckInPoints) || 0;
+      state.wheelSpinCost = FIXED_WHEEL_COST;
+      state.tasks = store.shared.tasks;
+      state.wheelPrizes = store.shared.wheelPrizes;
+      state.rewards = store.shared.rewards;
+      state.notifications = store.shared.notifications;
+
+      displayedPoints = state.points;
+      saveStorage();
+
+      // 顯示登入成功動畫
+      const successOverlay = document.getElementById("loginSuccessOverlay");
+      const successPtsWrap = document.getElementById("loginSuccessPoints")?.parentElement?.parentElement;
+      document.getElementById("loginSuccessTitle").textContent = `歡迎回來，${state.currentUserName}`;
+      document.getElementById("loginSuccessSubtitle").textContent = state.isAdmin
+        ? "店長管理與即時動態中心已就緒"
+        : "正在載入您的專屬禮券帳戶";
+      document.getElementById("loginSuccessPoints").textContent = String(state.points);
+      if (successPtsWrap) {
+        successPtsWrap.classList.toggle("hidden", state.isAdmin);
+      }
+
+      successOverlay.classList.remove("hidden");
+      successOverlay.classList.add("flex");
+
+      setTimeout(() => {
+        successOverlay.classList.add("hidden");
+        successOverlay.classList.remove("flex");
+        document.getElementById("loginScreen").classList.add("hidden");
+        applyRoleAndRenderAll();
+        if (state.isAdmin) {
+          switchTab("admin");
+          switchAdminSubTab("notifications");
+        } else {
+          switchTab("tasks");
+        }
+      }, 1150);
+    });
+
+    function handleLogout() {
+      saveStorage();
+      state.currentUserEmail = "";
+      state.currentUserName = "";
+      state.isAdmin = false;
+      state.editingTaskId = null;
+      state.editingWheelId = null;
+      state.editingRewardId = null;
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginErrorMsg").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    function applyRoleAndRenderAll() {
+      document.getElementById("headerUserDisplay").textContent = `${state.currentUserName} · ${state.currentUserEmail}`;
+      const greetingEl = document.getElementById("bannerUserGreeting");
+      if (greetingEl) greetingEl.textContent = `${state.currentUserName} (${state.currentUserEmail})`;
+      document.getElementById("pointsBalance").textContent = String(state.points);
+
+      const roleBadge = document.getElementById("roleBadge");
+      const adminBellBtn = document.getElementById("adminBellBtn");
+      const headerTicketsBtn = document.getElementById("headerTicketsBtn");
+      const headerPointsCard = document.getElementById("headerPointsCard");
+      const desktopNav = document.getElementById("desktopNav");
+      const mobileNav = document.getElementById("mobileNav");
+
+      if (state.isAdmin) {
+        roleBadge.classList.remove("hidden");
+        adminBellBtn.classList.remove("hidden");
+        if (headerTicketsBtn) headerTicketsBtn.classList.add("hidden");
+        if (headerPointsCard) headerPointsCard.classList.add("hidden");
+        if (desktopNav) desktopNav.classList.add("sm:hidden");
+        if (mobileNav) mobileNav.classList.add("hidden");
+      } else {
+        roleBadge.classList.add("hidden");
+        adminBellBtn.classList.add("hidden");
+        if (headerTicketsBtn) headerTicketsBtn.classList.remove("hidden");
+        if (headerPointsCard) headerPointsCard.classList.remove("hidden");
+        if (desktopNav) desktopNav.classList.remove("sm:hidden");
+        if (mobileNav) mobileNav.classList.remove("hidden");
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      if (state.isAdmin) {
+        renderAdminPanel();
+        return;
+      }
+      updateTicketBadges();
+      renderCheckInCard();
+      renderTasksList();
+      renderWheelControls();
+      drawWheel();
+      renderShopList();
+      renderMePanel();
+    }
+
+    // ==========================================
+    // 3. 分頁切換
+    // ==========================================
+    function switchTab(tabName) {
+      if (state.isAdmin) {
+        ["tasks", "wheel", "shop", "me", "admin"].forEach(name => {
+          const panel = document.getElementById(`panel-${name}`);
+          if (panel) panel.classList.toggle("hidden", name !== "admin");
+        });
+        renderAdminPanel();
+        return;
+      }
+
+      if (tabName === "admin") return;
+
+      ["tasks", "wheel", "shop", "me", "admin"].forEach(name => {
+        const panel = document.getElementById(`panel-${name}`);
+        const dTabBtn = document.getElementById(`dtab-${name}`);
+        const mTabBtn = document.getElementById(`mtab-${name}`);
+        if (panel) panel.classList.toggle("hidden", name !== tabName);
+        if (dTabBtn) dTabBtn.classList.toggle("active", name === tabName);
+        if (mTabBtn) mTabBtn.classList.toggle("active", name === tabName);
+      });
+
+      if (tabName === "wheel") {
+        renderWheelControls();
+        drawWheel();
+      } else if (tabName === "me") {
+        renderMePanel();
+      }
+    }
+
+    // ==========================================
+    // 4. 每日簽到與任務清單
+    // ==========================================
+    function renderCheckInCard() {
+      const today = getTodayDateStr();
+      const checkedToday = state.lastCheckInDate === today;
+      const pts = Number(state.dailyCheckInPoints) || 0;
+
+      document.getElementById("checkInStreakBadge").textContent = `累計簽到 ${state.checkInStreak} 天`;
+      document.getElementById("checkInRewardHint").textContent = checkedToday
+        ? "今日已完成簽到，明日 00:00 再來領取"
+        : `今日簽到可獲得 +${pts} 積分`;
+
+      const btn = document.getElementById("dailyCheckInBtn");
+      if (checkedToday) {
+        btn.disabled = true;
+        btn.textContent = "今日已簽到";
+        btn.className = "shrink-0 px-6 py-2.5 rounded-xl bg-[#FDF2F8] text-[#C4A5B1] text-xs font-bold tracking-wider cursor-default";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "立即簽到";
+        btn.className = "luxury-btn shrink-0 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold tracking-wider shadow-xs cursor-pointer";
+      }
+    }
+
+    function handleDailyCheckIn() {
+      if (state.isAdmin) return;
+      const today = getTodayDateStr();
+      if (state.lastCheckInDate === today) return;
+
+      const pts = Number(state.dailyCheckInPoints) || 0;
+      state.lastCheckInDate = today;
+      state.checkInStreak += 1;
+      if (pts > 0) {
+        recordPointsChange(pts, `每日簽到獎勵（第 ${state.checkInStreak} 天）`);
+      }
+
+      pushMemberActivityNotification({
+        itemTitle: `完成每日簽到（第 ${state.checkInStreak} 天，+${pts} 積分）`,
+        source: "每日簽到"
+      });
+
+      saveStorage();
+      renderCheckInCard();
+      renderMePanel();
+
+      openCelebration({
+        badge: "簽到",
+        title: "每日簽到成功",
+        subtitle: pts > 0 ? `已獲得 +${pts} 積分，累計簽到 ${state.checkInStreak} 天` : `已完成今日簽到，累計 ${state.checkInStreak} 天`
+      });
+    }
+
+    function renderTasksList() {
+      const container = document.getElementById("tasksListContainer");
+      const progressText = document.getElementById("tasksProgressText");
+
+      if (!state.tasks || state.tasks.length === 0) {
+        progressText.textContent = "暫無任務";
+        container.innerHTML = `
+          <div class="col-span-full luxury-card py-14 px-5 text-center space-y-1.5">
+            <p class="text-sm font-semibold text-[#7A5663]">目前尚無進行中的任務</p>
+            <p class="text-xs text-[#B894A2]">店長發布新任務後將顯示於此</p>
+          </div>
+        `;
+        return;
+      }
+
+      const doneCount = state.tasks.filter(t => state.completedTaskIds.includes(t.id)).length;
+      progressText.textContent = `已完成 ${doneCount} / ${state.tasks.length}`;
+
+      container.innerHTML = state.tasks.map(task => {
+        const isDone = state.completedTaskIds.includes(task.id);
+        return `
+          <div class="luxury-card p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-[#4A353D] truncate">${escapeHtml(task.title)}</p>
+              <p class="text-xs text-[#EC4899] font-semibold mt-1">+${task.points} 積分</p>
+            </div>
+            ${
+              isDone
+                ? `<span class="shrink-0 px-4 py-2 rounded-xl bg-[#FDF2F8] text-xs font-semibold text-[#C4A5B1]">已完成</span>`
+                : `<button type="button" onclick="completeTask('${task.id}')"
+                    class="luxury-btn shrink-0 px-4 py-2 rounded-xl bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] text-xs font-bold tracking-wider shadow-2xs cursor-pointer">
+                    領取
+                  </button>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function completeTask(taskId) {
+      if (state.isAdmin) return;
+      if (state.completedTaskIds.includes(taskId)) return;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const pts = Number(task.points) || 0;
+      state.completedTaskIds.push(taskId);
+      if (pts > 0) {
+        recordPointsChange(pts, `完成任務：${task.title}`);
+      }
+
+      pushMemberActivityNotification({
+        itemTitle: `完成任務「${task.title}」（+${pts} 積分）`,
+        source: "任務動態"
+      });
+
+      saveStorage();
+      renderTasksList();
+      renderShopList();
+      renderMePanel();
+
+      openCelebration({
+        badge: "任務",
+        title: "任務完成",
+        subtitle: `「${task.title}」已發放 +${pts} 積分`
+      });
+    }
+
+    // ==========================================
+    // 5. 幸運轉盤
+    // ==========================================
+    function renderWheelControls() {
+      const cost = FIXED_WHEEL_COST;
+      const remaining = getRemainingWheelSpinsToday();
+      const badge = document.getElementById("wheelCostBadge");
+      const btn = document.getElementById("spinWheelBtn");
+
+      if (badge) {
+        badge.textContent = `花費 ${cost} 積分 · 剩 ${remaining}/${MAX_DAILY_WHEEL_SPINS} 次`;
+      }
+      if (btn && !state.isSpinning) {
+        if (remaining <= 0) {
+          btn.disabled = true;
+          btn.textContent = "今日 3 次已用完（24:00 重置）";
+          btn.className = "w-full py-4 rounded-2xl bg-[#FDF2F8] text-[#C4A5B1] text-xs sm:text-sm font-bold tracking-widest cursor-default";
+        } else {
+          btn.disabled = false;
+          btn.textContent = `啟動轉盤（花費 ${cost} 積分 · 剩 ${remaining} 次）`;
+          btn.className = "luxury-btn w-full py-4 rounded-2xl bg-gradient-to-r from-[#F472B6] via-[#EC4899] to-[#FB7185] text-[#FFFFFF] text-xs sm:text-sm font-bold tracking-widest cursor-pointer shadow-[0_8px_22px_rgba(236,72,153,0.25)]";
+        }
+      }
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const prizes = state.wheelPrizes.length > 0 ? state.wheelPrizes : DEFAULT_WHEEL_PRIZES;
+
+      const dpr = window.devicePixelRatio || 2;
+      const logicalSize = 280;
+      canvas.width = logicalSize * dpr;
+      canvas.height = logicalSize * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const center = logicalSize / 2;
+      const radius = center - 2;
+      const count = prizes.length;
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, logicalSize, logicalSize);
+
+      const cuteColors = [
+        { bg: "#FFF5F8", text: "#7A5663" },
+        { bg: "#FCE7F3", text: "#BE185D" },
+        { bg: "#FEF3C7", text: "#92400E" },
+        { bg: "#F3E8FF", text: "#6B21A8" },
+        { bg: "#FFE4E6", text: "#BE123C" },
+        { bg: "#FDF2F8", text: "#834C61" }
+      ];
+
+      prizes.forEach((prize, i) => {
+        const startAngle = state.wheelRotation + i * arc - Math.PI / 2;
+        const endAngle = startAngle + arc;
+        const palette = cuteColors[i % cuteColors.length];
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        const segGrad = ctx.createRadialGradient(center, center, 18, center, center, radius);
+        segGrad.addColorStop(0, "#FFFFFF");
+        segGrad.addColorStop(1, palette.bg);
+        ctx.fillStyle = segGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = "#FBCFE8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 外環珍珠刻度點
+        const dotAngle = startAngle + arc / 2;
+        const dotX = center + Math.cos(dotAngle) * (radius - 10);
+        const dotY = center + Math.sin(dotAngle) * (radius - 10);
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 2.5, 0, 2 * Math.PI);
+        ctx.fillStyle = "#F472B6";
+        ctx.fill();
+
+        // 扇形文字
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = palette.text;
+        ctx.font = "700 12px 'Inter', 'Noto Sans TC', sans-serif";
+        const label = prize.label.length > 8 ? prize.label.slice(0, 8) + "…" : prize.label;
+        ctx.fillText(label, radius - 25, 4);
+        ctx.restore();
+      });
+
+      // 內圈粉嫩細線裝飾
+      ctx.beginPath();
+      ctx.arc(center, center, radius - 18, 0, 2 * Math.PI);
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    let lastTickSlice = -1;
+    function spinWheel() {
+      if (state.isAdmin || state.isSpinning) return;
+      const prizes = state.wheelPrizes;
+      if (!prizes || prizes.length === 0) {
+        showDialog("提示", "目前轉盤尚未設定獎項");
+        return;
+      }
+
+      const today = getTodayDateStr();
+      if (state.wheelSpinDate !== today) {
+        state.wheelSpinDate = today;
+        state.wheelSpinCountToday = 0;
+      }
+
+      const remaining = getRemainingWheelSpinsToday();
+      if (remaining <= 0) {
+        renderWheelControls();
+        showDialog("今日次數已達上限", "幸運轉盤每日上限 3 次，將於今日 24:00 自動重置");
+        return;
+      }
+
+      const cost = FIXED_WHEEL_COST;
+      if (state.points < cost) {
+        showDialog("積分不足", `啟動轉盤需要 ${cost} 積分，目前累積 ${state.points} 積分`);
+        return;
+      }
+
+      state.wheelSpinCountToday += 1;
+      recordPointsChange(-cost, `啟動幸運轉盤（今日第 ${state.wheelSpinCountToday}/${MAX_DAILY_WHEEL_SPINS} 次）`);
+      saveStorage();
+      renderWheelControls();
+      renderShopList();
+      renderMePanel();
+
+      state.isSpinning = true;
+      const btn = document.getElementById("spinWheelBtn");
+      const resultText = document.getElementById("wheelResultText");
+      const pointerEl = document.getElementById("wheelPointer");
+
+      if (btn) btn.disabled = true;
+      if (resultText) resultText.textContent = "轉盤旋轉中...";
+
+      const count = prizes.length;
+      const arc = (2 * Math.PI) / count;
+      const targetIndex = Math.floor(Math.random() * count);
+
+      const extraSpins = (6 + Math.floor(Math.random() * 2)) * 2 * Math.PI;
+      const sliceOffset = (Math.random() * 0.55 + 0.22) * arc;
+      const finalAngle = (2 * Math.PI - (targetIndex * arc + sliceOffset)) % (2 * Math.PI);
+      const currentMod = ((state.wheelRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const delta = extraSpins + ((finalAngle - currentMod + 2 * Math.PI) % (2 * Math.PI));
+
+      const startRotation = state.wheelRotation;
+      const duration = 3800;
+      const startTime = performance.now();
+      lastTickSlice = -1;
+
+      function animateSpin(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 5);
+        state.wheelRotation = startRotation + delta * eased;
+        drawWheel();
+
+        const normalized = ((state.wheelRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const currentSlice = Math.floor(normalized / arc);
+        if (currentSlice !== lastTickSlice && pointerEl) {
+          lastTickSlice = currentSlice;
+          pointerEl.classList.remove("pointer-ticking");
+          void pointerEl.offsetWidth;
+          pointerEl.classList.add("pointer-ticking");
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          state.isSpinning = false;
+          renderWheelControls();
+          handleWheelPrizeWon(prizes[targetIndex]);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    function handleWheelPrizeWon(prize) {
+      const resultText = document.getElementById("wheelResultText");
+      if (resultText) resultText.textContent = `結果：${prize.label}`;
+
+      if (prize.type === "points") {
+        const val = Number(prize.value) || 0;
+        if (val > 0) recordPointsChange(val, `幸運轉盤獲得：${prize.label}`);
+        pushMemberActivityNotification({
+          itemTitle: `啟動轉盤 (-${FIXED_WHEEL_COST} 積分) · 獲得「${prize.label}」`,
+          source: "幸運轉盤"
+        });
+        saveStorage();
+        renderShopList();
+        renderMePanel();
+        openCelebration({
+          badge: "中獎",
+          title: "恭喜獲得積分",
+          subtitle: `幸運轉盤轉出「${prize.label}」，已入帳至您的帳戶`
+        });
+      } else if (prize.type === "deduct") {
+        const val = Number(prize.value) || 0;
+        if (val > 0) recordPointsChange(-val, `幸運轉盤扣除：${prize.label}`);
+        pushMemberActivityNotification({
+          itemTitle: `啟動轉盤 (-${FIXED_WHEEL_COST} 積分) · 轉出「${prize.label}」`,
+          source: "幸運轉盤"
+        });
+        saveStorage();
+        renderShopList();
+        renderMePanel();
+        showDialog("轉盤結果", `本次轉出「${prize.label}」，已扣除 ${val} 積分`);
+      } else if (prize.type === "ticket") {
+        const ticketTitle = String(prize.value || prize.label || "轉盤專屬禮券");
+        const ticket = issueTicketToCurrentUser(ticketTitle, "幸運轉盤中獎");
+        saveStorage();
+        updateTicketBadges();
+        renderMePanel();
+        openCelebration({
+          badge: "禮券",
+          title: "獲得轉盤禮券",
+          subtitle: `恭喜抽中「${ticketTitle}」，已存入禮券存摺`,
+          code: ticket.code,
+          showTicketsBtn: true
+        });
+      } else {
+        pushMemberActivityNotification({
+          itemTitle: `啟動轉盤 (-${FIXED_WHEEL_COST} 積分) · 結果「${prize.label || "銘謝惠顧"}」`,
+          source: "幸運轉盤"
+        });
+        saveStorage();
+        showDialog("轉盤結果", `本次結果為「${prize.label || "銘謝惠顧"}」，下次再接再厲！`);
+      }
+    }
+
+    // ==========================================
+    // 6. 禮券兌換與店長專屬核銷機制
+    // ==========================================
+    function renderShopList() {
+      const container = document.getElementById("shopListContainer");
+      if (!state.rewards || state.rewards.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full luxury-card py-14 text-center">
+            <p class="text-sm text-[#9D7886]">目前尚無可兌換禮券</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.rewards.map(item => {
+        const canAfford = state.points >= item.cost;
+        return `
+          <div class="luxury-card p-5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-[#4A353D] truncate">${escapeHtml(item.title)}</p>
+              <p class="text-xs text-[#9D7886] truncate mt-1">${escapeHtml(item.desc || "")}</p>
+              <p class="text-xs sm:text-sm font-extrabold text-[#EC4899] mt-1.5">${item.cost} 積分</p>
+            </div>
+            <button type="button" onclick="redeemReward('${item.id}')"
+              class="luxury-btn shrink-0 px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider cursor-pointer ${
+                canAfford
+                  ? "bg-gradient-to-r from-[#F472B6] to-[#EC4899] text-[#FFFFFF] shadow-2xs"
+                  : "bg-[#FDF2F8] text-[#C4A5B1]"
+              }">
+              兌換
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function redeemReward(rewardId) {
+      if (state.isAdmin) return;
+      const item = state.rewards.find(r => r.id === rewardId);
+      if (!item) return;
+
+      if (state.points < item.cost) {
+        showDialog("積分不足", `兌換「${item.title}」需要 ${item.cost} 積分，目前累積 ${state.points} 積分`);
+        return;
+      }
+
+      recordPointsChange(-item.cost, `兌換禮券：${item.title}`);
+      const ticket = issueTicketToCurrentUser(item.title, "禮券中心兌換");
+      saveStorage();
+      renderShopList();
+      updateTicketBadges();
+      renderMePanel();
+
+      openCelebration({
+        badge: "禮券",
+        title: "禮券兌換成功",
+        subtitle: `已兌換「${item.title}」，請向店長出示代碼核銷`,
+        code: ticket.code,
+        showTicketsBtn: true
+      });
+    }
+
+    function issueTicketToCurrentUser(title, source) {
+      const code = generateCode();
+      const nowStr = getNowTimeStr();
+      const ticket = {
+        id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        title: title,
+        code: code,
+        issuedAt: nowStr,
+        used: false
+      };
+      state.tickets.unshift(ticket);
+
+      pushMemberActivityNotification({
+        itemTitle: title,
+        source: source,
+        code: code,
+        canVerify: true
+      });
+
+      return ticket;
+    }
+
+    function updateTicketBadges() {
+      const activeCount = state.tickets.filter(t => !t.used).length;
+      const headerBadge = document.getElementById("ticketCountBadge");
+      const meBadge = document.getElementById("meTicketCount");
+      const meStat = document.getElementById("meTicketsStat");
+      if (headerBadge) headerBadge.textContent = String(activeCount);
+      if (meBadge) meBadge.textContent = String(activeCount);
+      if (meStat) meStat.textContent = `${activeCount} 張`;
+    }
+
+    function openTicketsModal() {
+      const modal = document.getElementById("ticketsModal");
+      const list = document.getElementById("ticketsModalList");
+
+      if (!state.tickets || state.tickets.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#9D7886] text-center py-12">目前尚未持有任何禮券</p>`;
+      } else {
+        list.innerHTML = state.tickets.map(t => `
+          <div class="luxury-card p-4 flex items-center justify-between gap-3 ${t.used ? "opacity-55" : ""}">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-[#4A353D] truncate">${escapeHtml(t.title)}</p>
+              <p class="text-xs font-mono font-bold text-[#DB2777] mt-0.5">${escapeHtml(t.code)}</p>
+              <p class="text-[11px] text-[#B894A2] mt-0.5">${escapeHtml(t.issuedAt)}</p>
+            </div>
+            ${
+              t.used
+                ? `<span class="shrink-0 px-3 py-1 rounded-lg bg-[#FDF2F8] text-xs font-medium text-[#C4A5B1]">店長已核銷</span>`
+                : `<span class="shrink-0 px-3 py-1 rounded-lg bg-[#FDF2F8] border border-[#FBCFE8] text-xs font-bold text-[#DB2777]">待店長核銷</span>`
+            }
+          </div>
+        `).join("");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTicketsModal() {
+      const modal = document.getElementById("ticketsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ==========================================
+    // 7. 「我的」分頁與積分收支明細
+    // ==========================================
+    function setHistoryFilter(filter) {
+      state.historyFilter = filter;
+      ["all", "earn", "spend"].forEach(key => {
+        const btn = document.getElementById(`historyFilter-${key}`);
+        if (!btn) return;
+        if (key === filter) {
+          btn.className = "px-3 py-1 rounded-full bg-[#EC4899] text-[#FFFFFF] font-bold cursor-pointer";
+        } else {
+          btn.className = "px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#FCE7F3] text-[#9D7886] cursor-pointer";
+        }
+      });
+      renderMePanel();
+    }
+
+    function renderMePanel() {
+      const nameEl = document.getElementById("meAccountName");
+      const emailEl = document.getElementById("meAccountEmail");
+      const ptsEl = document.getElementById("meCurrentPoints");
+      const daysEl = document.getElementById("meCheckInDays");
+      const historyContainer = document.getElementById("pointsHistoryContainer");
+
+      if (nameEl) nameEl.textContent = state.currentUserName || "會員";
+      if (emailEl) emailEl.textContent = state.currentUserEmail || "";
+      if (ptsEl) ptsEl.textContent = String(state.points);
+      if (daysEl) daysEl.textContent = `${state.checkInStreak} 天`;
+      updateTicketBadges();
+
+      if (!historyContainer) return;
+
+      const filtered = state.pointsHistory.filter(item => {
+        if (state.historyFilter === "earn") return item.type === "earn";
+        if (state.historyFilter === "spend") return item.type === "spend";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        historyContainer.innerHTML = `
+          <div class="luxury-card py-12 text-center">
+            <p class="text-xs text-[#9D7886]">尚無符合條件的積分變動紀錄</p>
+          </div>
+        `;
+        return;
+      }
+
+      historyContainer.innerHTML = filtered.map(item => {
+        const isEarn = item.amount >= 0;
+        const signText = isEarn ? `+${item.amount}` : `${item.amount}`;
+        return `
+          <div class="luxury-card p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-[#4A353D] truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-[#B894A2] mt-0.5">${escapeHtml(item.createdAt)} · 餘額 ${item.balanceAfter} 積分</p>
+            </div>
+            <span class="shrink-0 text-sm font-extrabold tracking-wide ${isEarn ? "text-[#EC4899]" : "text-[#9D7886]"}">
+              ${signText}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // 8. 店長管理後台 (Erling 專屬)
+    // ==========================================
+    function openAdminNotifications() {
+      if (!state.isAdmin) return;
+      switchTab("admin");
+      switchAdminSubTab("notifications");
+    }
+
+    function switchAdminSubTab(sub) {
+      ["notifications", "tasks", "wheel", "rewards"].forEach(name => {
+        const sec = document.getElementById(`adminSection-${name}`);
+        const btn = document.getElementById(`adminSubTab-${name}`);
+        if (sec) sec.classList.toggle("hidden", name !== sub);
+        if (btn) {
+          if (name === sub) {
+            btn.className = "py-2 rounded-xl text-xs font-bold bg-[#EC4899] text-[#FFFFFF] cursor-pointer shadow-xs";
+          } else {
+            btn.className = "py-2 rounded-xl text-xs font-medium text-[#7A5663] cursor-pointer";
+          }
+        }
+      });
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      const unreadCount = state.notifications.filter(n => !n.read).length;
+      const dot = document.getElementById("adminUnreadDot");
+      if (dot) {
+        if (unreadCount > 0) {
+          dot.textContent = String(unreadCount);
+          dot.classList.remove("hidden");
+        } else {
+          dot.classList.add("hidden");
+        }
+      }
+
+      const checkInInput = document.getElementById("adminCheckInPointsInput");
+      if (checkInInput && document.activeElement !== checkInInput) {
+        checkInInput.value = String(state.dailyCheckInPoints);
+      }
+
+      // 1. 會員動態通知與核銷清單
+      const notifEl = document.getElementById("adminNotificationsList");
+      if (notifEl) {
+        if (state.notifications.length === 0) {
+          notifEl.innerHTML = `
+            <div class="luxury-card py-12 text-center">
+              <p class="text-xs text-[#9D7886]">目前尚無會員動態通知</p>
+            </div>
+          `;
+        } else {
+          notifEl.innerHTML = state.notifications.map(n => {
+            const hasTicketCode = Boolean(n.code) || Boolean(n.canVerify);
+            return `
+              <div class="luxury-card p-4 space-y-2.5 ${n.read ? "" : "border-[#F472B6]"}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-xs sm:text-sm font-bold text-[#4A353D]">${escapeHtml(n.itemTitle)}</span>
+                    <span class="text-xs text-[#9D7886] ml-1.5">(${escapeHtml(n.userName || n.userEmail)})</span>
+                  </div>
+                  ${
+                    hasTicketCode
+                      ? `<span class="shrink-0 text-xs font-mono px-2.5 py-0.5 rounded-lg bg-[#FDF2F8] text-[#DB2777]">${escapeHtml(n.code)}</span>`
+                      : `<span class="shrink-0 text-xs px-2.5 py-0.5 rounded-lg bg-[#FFF5F8] text-[#9D7886]">${escapeHtml(n.source)}</span>`
+                  }
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-[#FDF2F8]">
+                  <p class="text-xs text-[#C4A5B1]">${escapeHtml(n.source)} · ${escapeHtml(n.createdAt)}</p>
+                  ${
+                    hasTicketCode
+                      ? (n.redeemedByAdmin
+                          ? `<span class="text-xs font-medium text-[#C4A5B1]">已完成核銷</span>`
+                          : `<button type="button" onclick="adminVerifyNotification('${n.id}')"
+                              class="luxury-btn px-3.5 py-1.5 rounded-xl bg-[#EC4899] text-[#FFFFFF] text-xs font-bold cursor-pointer">
+                              店長核銷
+                            </button>`)
+                      : (n.read
+                          ? `<span class="text-xs text-[#C4A5B1]">已確認</span>`
+                          : `<button type="button" onclick="markSingleNotificationRead('${n.id}')"
+                              class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">
+                              標示已讀
+                            </button>`)
+                  }
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // 2. 任務管理清單
+      const tasksEl = document.getElementById("adminTasksList");
+      if (tasksEl) {
+        tasksEl.innerHTML = state.tasks.map(t => `
+          <div class="luxury-card p-4 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-[#4A353D] truncate">${escapeHtml(t.title)}</p>
+              <p class="text-xs text-[#EC4899] font-semibold mt-0.5">+${t.points} 積分</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" onclick="startEditTask('${t.id}')" class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">編輯</button>
+              <button type="button" onclick="deleteAdminTask('${t.id}')" class="text-xs text-[#9D7886] hover:text-[#E11D48] cursor-pointer">刪除</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 3. 轉盤獎項清單
+      const wheelEl = document.getElementById("adminWheelList");
+      if (wheelEl) {
+        wheelEl.innerHTML = state.wheelPrizes.map(w => {
+          const typeText = w.type === "points"
+            ? `贈送 ${w.value} 積分`
+            : w.type === "deduct"
+              ? `扣除 ${w.value} 積分`
+              : w.type === "ticket"
+                ? `禮券：${w.value}`
+                : "銘謝惠顧";
+          return `
+            <div class="luxury-card p-4 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-[#4A353D] truncate">${escapeHtml(w.label)}</p>
+                <p class="text-xs text-[#9D7886] mt-0.5">${escapeHtml(typeText)}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="startEditWheel('${w.id}')" class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">編輯</button>
+                <button type="button" onclick="deleteAdminWheelPrize('${w.id}')" class="text-xs text-[#9D7886] hover:text-[#E11D48] cursor-pointer">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 4. 禮券管理清單
+      const rewardsEl = document.getElementById("adminRewardsList");
+      if (rewardsEl) {
+        rewardsEl.innerHTML = state.rewards.map(r => `
+          <div class="luxury-card p-4 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-[#4A353D] truncate">${escapeHtml(r.title)}</p>
+              <p class="text-xs text-[#EC4899] font-semibold mt-0.5">${r.cost} 積分 · ${escapeHtml(r.desc || "")}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" onclick="startEditReward('${r.id}')" class="text-xs font-bold text-[#DB2777] hover:underline cursor-pointer">編輯</button>
+              <button type="button" onclick="deleteAdminReward('${r.id}')" class="text-xs text-[#9D7886] hover:text-[#E11D48] cursor-pointer">刪除</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function markAllNotificationsRead() {
+      state.notifications.forEach(n => { n.read = true; });
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function markSingleNotificationRead(notifId) {
+      const notif = state.notifications.find(n => n.id === notifId);
+      if (!notif) return;
+      notif.read = true;
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function adminVerifyNotification(notifId) {
+      const notif = state.notifications.find(n => n.id === notifId);
+      if (!notif) return;
+      notif.read = true;
+      notif.redeemedByAdmin = true;
+
+      const store = loadStorage();
+      const targetUser = store.users[notif.userEmail];
+      if (targetUser && Array.isArray(targetUser.tickets)) {
+        const ticket = targetUser.tickets.find(t => t.code === notif.code);
+        if (ticket) ticket.used = true;
+      }
+
+      if (state.currentUserEmail === notif.userEmail) {
+        const localTicket = state.tickets.find(t => t.code === notif.code);
+        if (localTicket) localTicket.used = true;
+      }
+
+      store.shared.notifications = state.notifications;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      renderAdminPanel();
+      showDialog("核銷完成", `已為 ${notif.userName || notif.userEmail} 完成「${notif.itemTitle}」核銷`);
+    }
+
+    function saveDailyCheckInSetting() {
+      const val = parseInt(document.getElementById("adminCheckInPointsInput").value, 10);
+      if (isNaN(val) || val < 0) {
+        showDialog("格式提示", "請輸入有效的簽到積分數值");
+        return;
+      }
+      state.dailyCheckInPoints = val;
+      saveStorage();
+      showDialog("設定已更新", `每日簽到獎勵已調整為 +${val} 積分`);
+    }
+
+    function startEditTask(taskId) {
+      const t = state.tasks.find(item => item.id === taskId);
+      if (!t) return;
+      state.editingTaskId = taskId;
+      document.getElementById("adminTaskFormTitle").textContent = "編輯任務內容";
+      document.getElementById("adminTaskCancelEditBtn").classList.remove("hidden");
+      document.getElementById("adminTaskTitle").value = t.title;
+      document.getElementById("adminTaskPoints").value = String(t.points);
+    }
+
+    function cancelEditTask() {
+      state.editingTaskId = null;
+      document.getElementById("adminTaskFormTitle").textContent = "新增專屬任務";
+      document.getElementById("adminTaskCancelEditBtn").classList.add("hidden");
+      document.getElementById("adminTaskTitle").value = "";
+      document.getElementById("adminTaskPoints").value = "";
+    }
+
+    function saveAdminTask() {
+      const title = (document.getElementById("adminTaskTitle").value || "").trim();
+      const points = parseInt(document.getElementById("adminTaskPoints").value, 10);
+      if (!title || isNaN(points) || points <= 0) {
+        showDialog("格式提示", "請輸入完整的任務名稱與正整數積分");
+        return;
+      }
+
+      if (state.editingTaskId) {
+        const idx = state.tasks.findIndex(t => t.id === state.editingTaskId);
+        if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], title, points };
+        cancelEditTask();
+      } else {
+        state.tasks.unshift({ id: "task_" + Date.now(), title, points });
+        document.getElementById("adminTaskTitle").value = "";
+        document.getElementById("adminTaskPoints").value = "";
+      }
+
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function deleteAdminTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      if (state.editingTaskId === taskId) cancelEditTask();
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function startEditWheel(wheelId) {
+      const w = state.wheelPrizes.find(item => item.id === wheelId);
+      if (!w) return;
+      state.editingWheelId = wheelId;
+      document.getElementById("adminWheelFormTitle").textContent = "編輯轉盤獎項";
+      document.getElementById("adminWheelCancelEditBtn").classList.remove("hidden");
+      document.getElementById("adminWheelLabel").value = w.label;
+      document.getElementById("adminWheelType").value = w.type;
+      document.getElementById("adminWheelValue").value = w.type === "none" ? "" : String(w.value);
+    }
+
+    function cancelEditWheel() {
+      state.editingWheelId = null;
+      document.getElementById("adminWheelFormTitle").textContent = "新增轉盤獎項";
+      document.getElementById("adminWheelCancelEditBtn").classList.add("hidden");
+      document.getElementById("adminWheelLabel").value = "";
+      document.getElementById("adminWheelType").value = "points";
+      document.getElementById("adminWheelValue").value = "";
+    }
+
+    function saveAdminWheelPrize() {
+      const label = (document.getElementById("adminWheelLabel").value || "").trim();
+      const type = document.getElementById("adminWheelType").value;
+      const rawVal = (document.getElementById("adminWheelValue").value || "").trim();
+
+      if (!label) {
+        showDialog("格式提示", "請輸入轉盤格子顯示名稱");
+        return;
+      }
+
+      let value = 0;
+      if (type === "points" || type === "deduct") {
+        value = Math.abs(parseInt(rawVal, 10)) || 0;
+        if (value <= 0) {
+          showDialog("格式提示", "請輸入大於 0 的積分數值");
+          return;
+        }
+      } else if (type === "ticket") {
+        value = rawVal || label;
+      }
+
+      if (state.editingWheelId) {
+        const idx = state.wheelPrizes.findIndex(w => w.id === state.editingWheelId);
+        if (idx !== -1) state.wheelPrizes[idx] = { ...state.wheelPrizes[idx], label, type, value };
+        cancelEditWheel();
+      } else {
+        state.wheelPrizes.push({ id: "w_" + Date.now(), label, type, value });
+        document.getElementById("adminWheelLabel").value = "";
+        document.getElementById("adminWheelValue").value = "";
+      }
+
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function deleteAdminWheelPrize(wheelId) {
+      if (state.wheelPrizes.length <= 2) {
+        showDialog("無法刪除", "轉盤至少需保留 2 個獎項格子");
+        return;
+      }
+      state.wheelPrizes = state.wheelPrizes.filter(w => w.id !== wheelId);
+      if (state.editingWheelId === wheelId) cancelEditWheel();
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function startEditReward(rewardId) {
+      const r = state.rewards.find(item => item.id === rewardId);
+      if (!r) return;
+      state.editingRewardId = rewardId;
+      document.getElementById("adminRewardFormTitle").textContent = "編輯禮券商品";
+      document.getElementById("adminRewardCancelEditBtn").classList.remove("hidden");
+      document.getElementById("adminRewardTitle").value = r.title;
+      document.getElementById("adminRewardDesc").value = r.desc || "";
+      document.getElementById("adminRewardCost").value = String(r.cost);
+    }
+
+    function cancelEditReward() {
+      state.editingRewardId = null;
+      document.getElementById("adminRewardFormTitle").textContent = "新增禮券商品";
+      document.getElementById("adminRewardCancelEditBtn").classList.add("hidden");
+      document.getElementById("adminRewardTitle").value = "";
+      document.getElementById("adminRewardDesc").value = "";
+      document.getElementById("adminRewardCost").value = "";
+    }
+
+    function saveAdminReward() {
+      const title = (document.getElementById("adminRewardTitle").value || "").trim();
+      const desc = (document.getElementById("adminRewardDesc").value || "").trim();
+      const cost = parseInt(document.getElementById("adminRewardCost").value, 10);
+
+      if (!title || isNaN(cost) || cost <= 0) {
+        showDialog("格式提示", "請輸入完整的禮券名稱與所需積分");
+        return;
+      }
+
+      if (state.editingRewardId) {
+        const idx = state.rewards.findIndex(r => r.id === state.editingRewardId);
+        if (idx !== -1) state.rewards[idx] = { ...state.rewards[idx], title, desc, cost };
+        cancelEditReward();
+      } else {
+        state.rewards.unshift({ id: "r_" + Date.now(), title, desc, cost });
+        document.getElementById("adminRewardTitle").value = "";
+        document.getElementById("adminRewardDesc").value = "";
+        document.getElementById("adminRewardCost").value = "";
+      }
+
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    function deleteAdminReward(rewardId) {
+      state.rewards = state.rewards.filter(r => r.id !== rewardId);
+      if (state.editingRewardId === rewardId) cancelEditReward();
+      saveStorage();
+      renderAdminPanel();
+    }
+
+    // ==========================================
+    // 9. 工具函式與彈窗控制
+    // ==========================================
+    function generateCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let result = "COLA-";
+      for (let i = 0; i < 4; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function openCelebration({ badge = "禮券", title, subtitle, code = "", showTicketsBtn = false }) {
+      const modal = document.getElementById("celebrationModal");
+      const codeBox = document.getElementById("celebrationCodeBox");
+      const viewBtn = document.getElementById("celebrationViewTicketsBtn");
+
+      document.getElementById("celebrationBadge").textContent = badge;
+      document.getElementById("celebrationTitle").textContent = title;
+      document.getElementById("celebrationSubtitle").textContent = subtitle;
+
+      if (code) {
+        document.getElementById("celebrationCode").textContent = code;
+        codeBox.classList.remove("hidden");
+      } else {
+        codeBox.classList.add("hidden");
+      }
+
+      if (showTicketsBtn) {
+        viewBtn.classList.remove("hidden");
+      } else {
+        viewBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCelebration() {
+      const modal = document.getElementById("celebrationModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function closeCelebrationAndOpenTickets() {
+      closeCelebration();
+      openTicketsModal();
+    }
+
+    function showDialog(title, message) {
+      document.getElementById("dialogTitle").textContent = title;
+      document.getElementById("dialogMessage").textContent = message;
+      const modal = document.getElementById("dialogModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDialog() {
+      const modal = document.getElementById("dialogModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // 跨分頁即時同步與每日 24:00 自動重置偵測
+    let lastObservedDate = getTodayDateStr();
+    setInterval(() => {
+      const currentDate = getTodayDateStr();
+      if (currentDate !== lastObservedDate) {
+        lastObservedDate = currentDate;
+        if (state.currentUserEmail && !state.isAdmin) {
+          state.wheelSpinDate = currentDate;
+          state.wheelSpinCountToday = 0;
+          saveStorage();
+          renderCheckInCard();
+          renderWheelControls();
+        }
+      }
+    }, 15000);
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && state.currentUserEmail) {
+        const store = loadStorage();
+        state.dailyCheckInPoints = Number(store.shared.dailyCheckInPoints) || 0;
+        state.tasks = store.shared.tasks;
+        state.wheelPrizes = store.shared.wheelPrizes;
+        state.rewards = store.shared.rewards;
+        state.notifications = store.shared.notifications;
+        if (!state.isAdmin && store.users[state.currentUserEmail]) {
+          state.tickets = store.users[state.currentUserEmail].tickets || state.tickets;
+        }
+        renderAll();
+      }
+    });
+
+    window.addEventListener("load", () => {
+      drawWheel();
+    });
+  </script>
+</body>
+</html>
